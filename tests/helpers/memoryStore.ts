@@ -42,6 +42,7 @@ export class MemoryStore implements Store {
   async sentSummaries(run: string) { return [...this.summaries].filter(([k, v]) => k.startsWith(`${run}|`) && v.sent).map(([k]) => k); }
   async completeRun(runId: string) { const r = this.runs.find((x) => x.id === runId)!; r.status = "complete"; r.completed_at = this.now().toISOString(); }
   async audit(_i: string | null, event: string, payload?: unknown) { this.audits.push({ event, payload }); }
+  async heartbeat(summary: object) { this.audits.push({ event: "tick", payload: summary }); }
   async tryLock() { if (this.locked) return false; this.locked = true; return true; }
   async unlock() { this.locked = false; }
 }

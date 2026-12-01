@@ -41,6 +41,15 @@ beforeEach(() => {
   engine = new Engine({ store, mail, timing: loadTiming({}), now: () => clock, classify });
 });
 
+describe("monitoring", () => {
+  it("every completed tick leaves a heartbeat, and a skipped tick does not", async () => {
+    await start(creator(1));
+    expect(store.audits.filter((a) => a.event === "tick")).toHaveLength(1);
+    store.locked = true; await engine.tick();
+    expect(store.audits.filter((a) => a.event === "tick")).toHaveLength(1);
+  });
+});
+
 describe("invitations", () => {
   it("sends each creator an invitation at the standard fee with an [INV-xxx] subject", async () => {
     await start(creator(1), creator(2));

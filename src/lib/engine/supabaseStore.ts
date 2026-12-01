@@ -73,6 +73,10 @@ export function supabaseStore(): Store {
       return must(await c.from("messages").select("invitation_id,direction,kind,subject,body,created_at").in("invitation_id", ids).order("created_at", { ascending: true })) as never;
     },
     async audit(invitationId, event, payload) { await c.from("audit_log").insert({ invitation_id: invitationId, event, payload: payload ?? null }); },
+    async heartbeat(summary) {
+      await c.from("audit_log").insert({ invitation_id: null, event: "tick", payload: summary });
+      await c.from("audit_log").delete().eq("event", "tick").lt("at", new Date(Date.now() - 2 * 3600_000).toISOString());
+    },
     async tryLock(ttlSec) {
       const now = new Date(), until = new Date(now.getTime() + ttlSec * 1000).toISOString();
       const { data, error } = await c.from("tick_lock").update({ locked_until: until }).eq("id", 1).lt("locked_until", now.toISOString()).select("id");

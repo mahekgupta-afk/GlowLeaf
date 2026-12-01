@@ -52,6 +52,8 @@ export interface Store {
   /** Message log for these invitations (for the public timeline). */
   messagesOf?(invitationIds: string[]): Promise<MessageRow[]>;
   audit(invitationId: string | null, event: string, payload?: unknown): Promise<void>;
+  /** Records that a tick ran (kept for a couple of hours), so health can show the scheduler is alive. */
+  heartbeat?(summary: object): Promise<void>;
   tryLock(ttlSec: number): Promise<boolean>;
   unlock(): Promise<void>;
 }

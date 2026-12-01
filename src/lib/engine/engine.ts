@@ -34,6 +34,7 @@ export class Engine {
       // Inbox before timers: a reply that has arrived always beats a pending reminder or timeout.
       for (const stage of [this.sendQueued, this.processInbox, this.processTimers, this.finalize])
         await stage.call(this, rep);
+      try { await this.d.store.heartbeat?.({ invited: rep.invited, replies: rep.replies, reminders: rep.reminders, noResponse: rep.noResponse, summaries: rep.summaries, errors: rep.errors.length }); } catch { /* monitoring must never break a tick */ }
       return rep;
     } finally {
       await this.d.store.unlock();
