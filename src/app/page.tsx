@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Eye, FileIcon, Spinner, Upload, X } from "@/components/Icons";
+import { Alert, FileIcon, Spinner, Upload, X } from "@/components/Icons";
 import { savedRuns, saveRun, type RunView, type SavedRun } from "@/lib/runView";
 
 type Err = { sheet: string; row: number | null; message: string };
@@ -95,10 +95,7 @@ export default function Dashboard() {
           <section className="card" aria-labelledby="rec">
             <div className="card-h"><h2 id="rec">Your campaigns</h2></div>
             {recent === null ? <div className="skel" style={{ height: 64 }} /> : recent.length === 0 ? (
-              <div className="empty">
-                <p style={{ margin: "0 0 10px" }}>Campaigns you start here will appear in this list.</p>
-                <Link className="btn sm" href="/demo"><Eye size={15} /> See a sample campaign</Link>
-              </div>
+              <p className="empty">Campaigns you start here will appear in this list.</p>
             ) : recent.map(({ saved, run }) => {
               const total = run?.invitation_count ?? 0, done = run ? total - run.counts.in_progress : 0;
               return (

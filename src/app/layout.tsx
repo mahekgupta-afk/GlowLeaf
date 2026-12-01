@@ -15,7 +15,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand"><span className="logo"><Leaf size={17} /></span><span>Glowleaf<span className="hide-xs"> Outreach</span></span></Link>
             <nav className="nav" aria-label="Main">
               <Link href="/">Dashboard</Link>
-              <Link href="/demo">Sample campaign</Link>
               <a href="/Glowleaf_Input_Template.xlsx" download>Template</a>
               <Link href="/admin">Admin</Link>
             </nav>

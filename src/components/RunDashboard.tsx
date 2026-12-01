@@ -16,7 +16,7 @@ const FILTERS: { key: Filter; label: string; count: (r: RunView) => number }[] =
   { key: "ESCALATED", label: "Escalated", count: (r) => r.counts.ESCALATED },
 ];
 
-export function RunDashboard({ run, now, sample = false }: { run: RunView; now: number; sample?: boolean }) {
+export function RunDashboard({ run, now }: { run: RunView; now: number }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const [copied, setCopied] = useState<"link" | "summary" | null>(null);
@@ -32,7 +32,6 @@ export function RunDashboard({ run, now, sample = false }: { run: RunView; now: 
 
   return (
     <div className="stack">
-      {sample && <div className="banner" role="note"><Alert size={18} /><span><b>Sample data.</b> This page shows what a campaign looks like in every state. Nothing here is real and no email is sent.</span></div>}
 
       <div className="row spread">
         <div>
@@ -42,7 +41,7 @@ export function RunDashboard({ run, now, sample = false }: { run: RunView; now: 
         </div>
         <div className="row">
           <span className={`badge ${complete ? "ok" : "info live"}`}>{complete ? "Complete" : "In progress"}</span>
-          {!sample && <button className="btn sm" onClick={() => copy(location.href, "link")}>{copied === "link" ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy link</>}</button>}
+          <button className="btn sm" onClick={() => copy(location.href, "link")}>{copied === "link" ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy link</>}</button>
         </div>
       </div>
 
