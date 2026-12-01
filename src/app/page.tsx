@@ -46,7 +46,7 @@ export default function Dashboard() {
   return (
     <main className="wrap">
       <p className="eyebrow">Glowleaf creator outreach</p>
-      <h1>Lock creator collaborations in a day</h1>
+      <h1>Lock creator collaborations <em>in a day.</em></h1>
       <p className="lead">Upload the campaign roster. We invite every creator, handle replies and fees within the approved limits, and send the brand manager one summary when every invitation is settled.</p>
 
       <ol className="steps" aria-label="How it works">
@@ -56,7 +56,7 @@ export default function Dashboard() {
       </ol>
 
       <div className="grid2">
-        <section className="card" aria-labelledby="up">
+        <section className="card lift" id="start" aria-labelledby="up">
           <div className="card-h"><h2 id="up">Start a campaign</h2><a className="small" href="/Glowleaf_Input_Template.xlsx" download>Download the template</a></div>
 
           {!file ? (

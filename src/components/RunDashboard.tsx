@@ -114,6 +114,7 @@ export function RunDashboard({ run, now }: { run: RunView; now: number }) {
         <div className="card-h"><h2 id="all">{filter === "all" ? "All invitations" : FILTERS.find((f) => f.key === filter)!.label} ({shown.length})</h2>
           {filter !== "all" && <button className="btn sm ghost" onClick={() => setFilter("all")}>Show all</button>}</div>
         {shown.length === 0 && <div className="card empty">Nothing in this state yet.</div>}
+        <div className="panel">
         {shown.map((i: InvView) => {
           const on = openId === i.invite_id, last = i.messages.at(-1);
           return (
@@ -146,6 +147,7 @@ export function RunDashboard({ run, now }: { run: RunView; now: number }) {
             </article>
           );
         })}
+        </div>
       </section>
     </div>
   );
