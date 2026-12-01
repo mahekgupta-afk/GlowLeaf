@@ -31,7 +31,7 @@ export function inviteBody(f: InviteFields): string {
   return [
     `Hi ${clean(f.creatorName)},`,
     "",
-    `Glowleaf would love to work with you on our ${clean(f.campaign)} campaign for ${clean(f.product)}.`,
+    `Glowleaf would love to work with you on our ${clean(f.campaign)} campaign${f.product.trim() ? ` for ${clean(f.product)}` : ""}.`,
     "",
     `What we'd ask you to deliver: ${f.deliverables.trim()}`,
     `Posting deadline: ${clean(f.postingDeadline)}`,
@@ -81,7 +81,7 @@ export function escalationBody(f: EscalationFields): string {
   return [
     `${clean(f.creatorName)} <${clean(f.creatorEmail)}> has made a request on ${f.inviteId} that needs your decision.`,
     "",
-    `Campaign: ${clean(f.campaign)} (${clean(f.product)})`,
+    `Campaign: ${clean(f.campaign)}${f.product.trim() ? ` (${clean(f.product)})` : ""}`,
     `Reason: ${clean(f.reason)}`,
     `Fee offered: INR ${f.offeredFee} (approved maximum INR ${f.maxFee})`,
     f.acceptedFee !== null ? `The creator also appeared to accept INR ${f.acceptedFee}. Nothing has been confirmed.` : "No fee has been agreed.",

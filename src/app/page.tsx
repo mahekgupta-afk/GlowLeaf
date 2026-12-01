@@ -28,6 +28,7 @@ export default function Home() {
       <h1>Glowleaf Creator Outreach</h1>
       <p>Upload the campaign roster (.xlsx). We invite every creator by email, handle replies and fees within the approved limits,
         and send the brand manager one summary when every invitation is dealt with.</p>
+      <p><a href="/Glowleaf_Input_Template.xlsx" download>Download the roster template</a></p>
       <form onSubmit={upload}>
         <input type="file" name="file" accept=".xlsx" />{" "}
         <button type="submit" disabled={busy}>{busy ? "Checking…" : "Upload roster"}</button>

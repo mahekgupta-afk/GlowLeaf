@@ -12,7 +12,7 @@ export const maxDuration = 60;
 const MAX_BYTES = 2 * 1024 * 1024;
 const fail = (status: number, code: string, message: string, extra: object = {}) => Response.json({ ok: false, errors: [{ sheet: "Workbook", row: null, field: null, code, message }], ...extra }, { status });
 
-/** POST multipart `file` (.xlsx). Validates everything first; on any error nothing is sent to creators. */
+/** POST multipart `file` (.xlsx). Validates everything first; on any error nothing is sent to creators. Add ?dry_run=1 to validate only. */
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   if (!allow(`upload:${ip}`, 10, 10 * 60_000)) return fail(429, "RATE_LIMITED", "Too many uploads. Please wait a few minutes and try again.");
@@ -44,6 +44,11 @@ export async function POST(req: Request) {
     });
     return Response.json({ ok: false, errors: result.errors }, { status: 422 });
   }
+
+  // ?dry_run=1 validates the file and reports what would happen, without creating a run or sending anything.
+  if (new URL(req.url).searchParams.get("dry_run") === "1")
+    return Response.json({ ok: true, dry_run: true, invitations: result.invitations.length, warnings: result.warnings,
+      managers: [...new Set(result.invitations.map((i) => i.managerEmail))].length });
 
   if (!(await gmailMailer.connected())) return fail(503, "GMAIL_NOT_CONNECTED", "The sending mailbox is not connected, so nothing was started. An admin needs to connect Gmail.");
 

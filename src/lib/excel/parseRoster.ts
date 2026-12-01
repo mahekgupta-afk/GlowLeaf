@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 
-// Provisional: sheet/column names will be reconciled with the owner's template (decision D1).
+// Sheet and column names follow the owner's template (Glowleaf_Input_Template.xlsx). Header matching ignores case, spaces and underscores.
 export interface CreatorRow { row: number; id: string; name: string; email: string; niche: string; standardFee: unknown; maxFee: unknown }
 export interface InvitationRow {
   row: number; inviteId: string; creator: string; campaign: string; product: string;
@@ -32,6 +32,9 @@ function cellValue(v: ExcelJS.CellValue): unknown {
 }
 const str = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? "")).trim();
 
+// Columns the owner's template does not have. Absent is fine; present is used.
+const OPTIONAL = new Set(["product"]);
+
 function readSheet<K extends string>(ws: ExcelJS.Worksheet, sheet: string, aliases: Record<K, readonly string[]>,
   missing: { sheet: string; column: string }[]) {
   const header = ws.getRow(1);
@@ -39,7 +42,7 @@ function readSheet<K extends string>(ws: ExcelJS.Worksheet, sheet: string, alias
   for (const key of Object.keys(aliases) as K[]) {
     let found = 0;
     header.eachCell((cell, n) => { if (!found && aliases[key].includes(norm(str(cellValue(cell.value))))) found = n; });
-    if (found) colOf[key] = found; else missing.push({ sheet, column: key });
+    if (found) colOf[key] = found; else if (!OPTIONAL.has(key)) missing.push({ sheet, column: key });
   }
   const rows: Record<string, unknown>[] = [];
   ws.eachRow((row, r) => {
