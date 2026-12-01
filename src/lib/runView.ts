@@ -45,10 +45,13 @@ export const KIND_LABEL: Record<string, string> = {
   auto_reply: "Automatic reply ignored", inbound_unmatched: "Message from another sender ignored",
 };
 
-/** The exact lines the manager receives in the summary email. */
-export const summaryLines = (r: RunView) =>
+/**
+ * The lines of the manager's summary email. The real email only ever contains the four final statuses and is sent once
+ * everything is settled, so while invitations are still open the preview shows them as "pending" instead of inventing a status.
+ */
+export const summaryLines = (r: RunView, preview = false) =>
   [...r.invitations].sort((a, b) => a.invite_id.localeCompare(b.invite_id, undefined, { numeric: true }))
-    .map((i) => `${i.invite_id} | ${i.final_status ?? i.status} | ${i.final_status === "CONFIRMED" && i.agreed_fee != null ? i.agreed_fee : "-"}`).join("\n");
+    .map((i) => `${i.invite_id} | ${i.final_status ?? (preview ? "pending" : i.status)} | ${i.final_status === "CONFIRMED" && i.agreed_fee != null ? i.agreed_fee : "-"}`).join("\n");
 
 const KEY = "gl-runs";
 export interface SavedRun { id: string; filename: string; at: string }

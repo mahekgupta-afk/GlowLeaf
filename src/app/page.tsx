@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { StateBadge } from "@/components/StateBadge";
+import { Alert, Eye, FileIcon, Spinner, Upload, X } from "@/components/Icons";
 import { savedRuns, saveRun, type RunView, type SavedRun } from "@/lib/runView";
 
 type Err = { sheet: string; row: number | null; message: string };
+const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 export default function Dashboard() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function Dashboard() {
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Err[] | null>(null);
-  const [recent, setRecent] = useState<{ saved: SavedRun; run: RunView | null }[]>([]);
+  const [recent, setRecent] = useState<{ saved: SavedRun; run: RunView | null }[] | null>(null);
 
   useEffect(() => {
     const saved = savedRuns();
@@ -22,7 +23,7 @@ export default function Dashboard() {
     saved.forEach(async (s) => {
       try {
         const r = await fetch(`/api/runs/${s.id}`);
-        if (r.ok) { const run = (await r.json()) as RunView; setRecent((cur) => cur.map((x) => (x.saved.id === s.id ? { ...x, run } : x))); }
+        if (r.ok) { const run = (await r.json()) as RunView; setRecent((cur) => cur?.map((x) => (x.saved.id === s.id ? { ...x, run } : x)) ?? cur); }
       } catch { /* offline: keep the saved entry */ }
     });
   }, []);
@@ -44,65 +45,86 @@ export default function Dashboard() {
 
   return (
     <main className="wrap">
+      <p className="eyebrow">Glowleaf creator outreach</p>
       <h1>Lock creator collaborations in a day</h1>
-      <p className="sub">Upload the campaign roster. We invite every creator by email, handle replies and fees within the approved limits, and send the brand manager one summary when every invitation is dealt with.</p>
+      <p className="lead">Upload the campaign roster. We invite every creator, handle replies and fees within the approved limits, and send the brand manager one summary when every invitation is settled.</p>
 
-      <section className="card" aria-labelledby="up">
-        <div className="row spread"><h2 id="up">Start a campaign</h2><a className="small" href="/Glowleaf_Input_Template.xlsx" download>Download the roster template</a></div>
-        <div className={`drop${over ? " over" : ""}`} role="button" tabIndex={0}
-          onClick={() => input.current?.click()} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && input.current?.click()}
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files[0]); }}>
-          <strong>{file ? file.name : "Drop your roster here, or click to choose"}</strong>
-          <span className="muted small">{file ? `${(file.size / 1024).toFixed(1)} KB. Click to change.` : "Excel file (.xlsx) with a Creators sheet and an Invitations sheet"}</span>
+      <ol className="steps" aria-label="How it works">
+        <li><b>Upload</b> the roster. The whole file is checked first.</li>
+        <li><b>Track</b> every creator live: awaiting, confirmed, escalated.</li>
+        <li><b>Get one summary</b> email when everything is settled.</li>
+      </ol>
+
+      <div className="grid2">
+        <section className="card" aria-labelledby="up">
+          <div className="card-h"><h2 id="up">Start a campaign</h2><a className="small" href="/Glowleaf_Input_Template.xlsx" download>Download the template</a></div>
+
+          {!file ? (
+            <div className={`drop${over ? " over" : ""}`} role="button" tabIndex={0} aria-label="Choose a roster file"
+              onClick={() => input.current?.click()} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.current?.click())}
+              onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+              onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files[0]); }}>
+              <div className="ico"><Upload size={22} /></div>
+              <strong>Drop your roster here</strong>
+              <span className="muted small">or click to choose an Excel file (.xlsx)</span>
+            </div>
+          ) : (
+            <div className="filechip">
+              <span className="ico"><FileIcon size={24} /></span>
+              <span className="grow"><span className="name" style={{ display: "block" }}>{file.name}</span><span className="muted small">{kb(file.size)}</span></span>
+              <button className="btn sm ghost" onClick={() => { setFile(null); setErrors(null); if (input.current) input.current.value = ""; }} disabled={busy} aria-label="Remove file"><X size={16} /> Remove</button>
+            </div>
+          )}
           <input ref={input} type="file" hidden onChange={(e) => pick(e.target.files?.[0])} aria-label="Roster file" />
-        </div>
-        <div className="row" style={{ marginTop: 14 }}>
-          <button className="btn primary" onClick={upload} disabled={busy}>{busy ? "Checking your file…" : "Upload and start"}</button>
-          <span className="muted small">The whole file is checked first. If anything is wrong, nothing is sent to any creator.</span>
-        </div>
-        {errors && (
-          <div className="alert bad" role="alert">
-            <strong>The file was not accepted. Nothing was sent to any creator.</strong>
-            <ul>{errors.map((er, i) => <li key={i}><b>{er.sheet}{er.row ? `, row ${er.row}` : ""}:</b> {er.message}</li>)}</ul>
+
+          <div className="row" style={{ marginTop: 16 }}>
+            <button className="btn primary" onClick={upload} disabled={busy || !file}>{busy ? <><Spinner /> Checking your file…</> : "Upload and start"}</button>
+            <span className="muted small">If anything is wrong, nothing is sent to any creator.</span>
           </div>
-        )}
-      </section>
 
-      <section className="card" aria-labelledby="rec">
-        <h2 id="rec">Your campaigns</h2>
-        {recent.length === 0 ? <p className="muted">Campaigns you start from this browser appear here.</p> : (
-          <ul className="list">
-            {recent.map(({ saved, run }) => (
-              <li className="item" key={saved.id}>
-                <div className="row spread">
-                  <div>
-                    <Link className="t" href={`/runs/${saved.id}`}>{saved.filename}</Link>
-                    <div className="muted small">Started {new Date(saved.at).toLocaleString()}{run ? ` · ${run.invitation_count} invitations` : ""}</div>
-                  </div>
-                  {run ? (
-                    <div className="row small">
-                      <span className={`badge ${run.status === "complete" ? "ok" : "info"}`}>{run.status === "complete" ? "Complete" : "In progress"}</span>
-                      <span className="muted">{run.counts.in_progress} awaiting · {run.counts.CONFIRMED} confirmed · {run.counts.ESCALATED} escalated</span>
-                    </div>
-                  ) : <span className="muted small">Loading…</span>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          {errors && (
+            <div className="alert bad" role="alert" style={{ marginTop: 16 }}>
+              <strong><Alert size={18} /> The file was not accepted. Nothing was sent to any creator.</strong>
+              <ul className="errs">{errors.map((er, i) => <li key={i}><span className="chip">{er.sheet}{er.row ? ` · row ${er.row}` : ""}</span><span>{er.message}</span></li>)}</ul>
+              <p className="small muted" style={{ margin: "10px 0 0" }}>Fix the file and upload it again. <a href="/Glowleaf_Input_Template.xlsx" download>Download the template</a> to compare.</p>
+            </div>
+          )}
+        </section>
 
-      <section className="card" aria-labelledby="how">
-        <h2 id="how">What happens next</h2>
-        <ol className="muted" style={{ margin: 0, paddingLeft: 20 }}>
-          <li>Each creator gets an invitation at their standard fee.</li>
-          <li>Replies are read, and fees are never agreed above the approved maximum.</li>
-          <li>Requests like exclusivity or ad reuse go to the manager as their own email.</li>
-          <li>Silent creators get one reminder, then are marked no response.</li>
-          <li>When every invitation is settled, the manager gets one summary email.</li>
-        </ol>
-      </section>
+        <aside className="stack">
+          <section className="card" aria-labelledby="rec">
+            <div className="card-h"><h2 id="rec">Your campaigns</h2></div>
+            {recent === null ? <div className="skel" style={{ height: 64 }} /> : recent.length === 0 ? (
+              <div className="empty">
+                <p style={{ margin: "0 0 10px" }}>Campaigns you start here will appear in this list.</p>
+                <Link className="btn sm" href="/demo"><Eye size={15} /> See a sample campaign</Link>
+              </div>
+            ) : recent.map(({ saved, run }) => {
+              const total = run?.invitation_count ?? 0, done = run ? total - run.counts.in_progress : 0;
+              return (
+                <Link key={saved.id} href={`/runs/${saved.id}`} className="await" style={{ display: "block", color: "inherit", textDecoration: "none" }}>
+                  <div className="row spread"><b>{saved.filename}</b>{run && <span className={`badge ${run.status === "complete" ? "ok" : "info live"}`}>{run.status === "complete" ? "Complete" : "In progress"}</span>}</div>
+                  <div className="muted small">{new Date(saved.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</div>
+                  {run && <>
+                    <div className="bar" style={{ margin: "8px 0 4px" }}><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+                    <div className="muted small">{done} of {total} settled · {run.counts.CONFIRMED} confirmed · {run.counts.ESCALATED} escalated</div>
+                  </>}
+                </Link>
+              );
+            })}
+          </section>
+
+          <section className="card" aria-labelledby="rules">
+            <div className="card-h"><h2 id="rules">The rules we follow</h2></div>
+            <ul className="muted small" style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>
+              <li>Never agree above a creator&apos;s approved maximum.</li>
+              <li>A deal exists only after a clear yes to a specific fee.</li>
+              <li>Exclusivity or ad-reuse requests go to the manager.</li>
+              <li>One reminder, then no response. Opt-outs are respected.</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
     </main>
   );
 }
