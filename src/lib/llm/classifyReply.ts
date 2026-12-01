@@ -62,7 +62,7 @@ export async function classifyReply(replyText: string, offeredFee: number, opts:
     if (attempt > 0) await delay(500 * 2 ** (attempt - 1));
     try {
       const res = await f(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body,
+        method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(20_000),
       });
       if (res.status === 429 || res.status >= 500) { lastErr = `http_${res.status}`; continue; }
       if (!res.ok) throw new ClassifierUnavailable(`Gemini HTTP ${res.status}`); // 4xx: retrying will not help

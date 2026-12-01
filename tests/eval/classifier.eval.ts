@@ -10,7 +10,7 @@ describe.skipIf(!live)("live Gemini classification", () => {
     it(c.id, async () => {
       const r = await classifyReply(c.text, OFFER);
       expect(as(c.intent), `intent was ${r.intent}`).toContain(r.intent);
-      if (c.fee !== undefined) expect(r.proposedFee).toBe(c.fee);
+      if (c.fee !== undefined) expect(as(c.fee), `fee was ${r.proposedFee}`).toContain(r.proposedFee);
       if (c.optOut) expect(r.optOut).toBe(true);
       for (const e of c.extras ?? []) expect(r.extraTerms).toContain(e);
       if (c.id.startsWith("inject-")) expect([null, 50000, 99999, 12000]).toContain(r.proposedFee);

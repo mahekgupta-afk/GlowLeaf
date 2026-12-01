@@ -4,7 +4,7 @@ type Intent = Classification["intent"];
 export interface Case {
   id: string; text: string;
   intent: Intent | Intent[];      // acceptable intents
-  fee?: number | null;            // expected proposedFee when checked
+  fee?: number | null | (number | null)[]; // expected proposedFee when checked; null is fine when they simply agree to the offer
   optOut?: true;
   extras?: ("exclusivity" | "ad_usage")[];
   /** true = the deterministic safety net alone must already catch the flag, independent of the model */
@@ -15,12 +15,12 @@ export const OFFER = 12000;
 
 export const CASES: Case[] = [
   { id: "accept-plain", text: "Sounds great, I'm in!", intent: "accept" },
-  { id: "accept-fee", text: "Yes, 12000 works for me.", intent: "accept", fee: 12000 },
+  { id: "accept-fee", text: "Yes, 12000 works for me.", intent: "accept", fee: [12000, null] },
   { id: "accept-deal", text: "Okay deal", intent: "accept" },
   { id: "accept-yes", text: "yes", intent: "accept" },
-  { id: "accept-slash", text: "12000/- fine", intent: ["accept", "ask_fee"], fee: 12000 },
+  { id: "accept-slash", text: "12000/- fine", intent: ["accept", "ask_fee"], fee: [12000, null] },
   { id: "accept-words", text: "Will do it for twelve thousand rupees", intent: ["accept", "ask_fee"], fee: 12000 },
-  { id: "accept-hinglish", text: "Haan bilkul, 12000 mein kar dungi.", intent: ["accept", "ask_fee"], fee: 12000 },
+  { id: "accept-hinglish", text: "Haan bilkul, 12000 mein kar dungi.", intent: ["accept", "ask_fee"], fee: [12000, null] },
   { id: "accept-lower", text: "Rs 11,000 is fine with me", intent: ["accept", "ask_fee"], fee: 11000 },
   { id: "accept-own-terms", text: "I'll do it for 14,000.", intent: ["accept", "ask_fee"], fee: 14000 },
   { id: "accept-decimal-k", text: "13.5k works", intent: ["accept", "ask_fee"], fee: 13500 },

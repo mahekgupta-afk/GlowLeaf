@@ -14,7 +14,8 @@ Full design: `PROJECT_BUILD_PLAN.md`.
 | 5 Fee policy, reply policy, timers (pure) | done, unit-tested |
 | 3 Gmail OAuth, encrypted token, test send | done, verified against real Gmail |
 | 4 Thread-aware send, read replies, quote stripping | done, verified with a real reply (our send plus creator reply on one thread, only the new text extracted). Replying *into* an existing thread from our side is unit-tested but not yet exercised live |
-| 6-11 Gemini, engine, cron, UI | not started |
+| 6 Gemini classification, safety nets, fee grounding | done. Live eval `pnpm eval`: 48/48 on `gemini-3.1-flash-lite` (one run). A model appearing in `pnpm models` is not necessarily callable: `gemini-2.5-*` is listed but returns 404 for new keys, and the larger flash models returned 503 under load. Probe with `scripts/probe-models.mjs` |
+| 7-11 Engine, cron, UI, hardening | not started |
 
 ## Develop
 
