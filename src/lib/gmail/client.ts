@@ -1,6 +1,7 @@
 import "server-only";
 import { decrypt } from "../crypto";
 import { buildMime, type Outgoing } from "./mime";
+import { parseMessage, type GmailMessage, type ParsedMessage } from "./parse";
 import { OAuthError, refreshAccessToken } from "./oauth";
 import { getConnection, markConnection } from "../repo/gmailConnection";
 
@@ -21,14 +22,34 @@ export async function accessToken(): Promise<{ token: string; account: string }>
   }
 }
 
-export async function sendMail(m: Omit<Outgoing, "from">): Promise<{ id: string; threadId: string }> {
-  const { token, account } = await accessToken();
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const { token } = await accessToken();
+  const res = await fetch(`${API}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...init?.headers } });
+  if (!res.ok) throw new Error(`Gmail API ${init?.method ?? "GET"} ${path.split("?")[0]} failed: HTTP ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+export interface Sent { id: string; threadId: string; messageIdHeader: string | null }
+
+/**
+ * Sends one email. Pass `threadId` plus `inReplyTo`/`references` to continue a thread so the creator's
+ * client and Gmail both keep it together. Returns the RFC Message-ID so later replies can quote it.
+ */
+export async function sendMail(m: Omit<Outgoing, "from"> & { threadId?: string }): Promise<Sent> {
+  const { account } = await accessToken();
   const raw = Buffer.from(buildMime({ ...m, from: account })).toString("base64url");
-  const res = await fetch(`${API}/messages/send`, {
-    method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ raw }),
+  const sent = await api<{ id: string; threadId: string }>("/messages/send", {
+    method: "POST", body: JSON.stringify({ raw, ...(m.threadId ? { threadId: m.threadId } : {}) }),
   });
-  if (!res.ok) throw new Error(`Gmail send failed: HTTP ${res.status}`);
   await markConnection(account, "active", true);
-  return res.json();
+  const meta = await api<GmailMessage>(`/messages/${sent.id}?format=metadata&metadataHeaders=Message-ID`);
+  return { ...sent, messageIdHeader: meta.payload?.headers?.find((h) => h.name.toLowerCase() === "message-id")?.value ?? null };
+}
+
+/** All messages on a thread, parsed. Our own messages are flagged `fromMe`. */
+export async function readThread(threadId: string): Promise<ParsedMessage[]> {
+  const { account } = await accessToken();
+  const t = await api<{ messages?: GmailMessage[] }>(`/threads/${encodeURIComponent(threadId)}?format=full`);
+  return (t.messages ?? []).map((m) => parseMessage(m, account))
+    .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
 }
