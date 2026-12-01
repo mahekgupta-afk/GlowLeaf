@@ -12,7 +12,9 @@ Full design: `PROJECT_BUILD_PLAN.md`.
 | 1 Schema (`supabase/migrations/0001_init.sql`) | written, not yet applied to a project |
 | 2 Excel parse and validation | done, unit-tested; sheet/column names are provisional until the owner's template arrives |
 | 5 Fee policy, reply policy, timers (pure) | done, unit-tested |
-| 3, 4, 6-11 Gmail OAuth, mailer, Gemini, engine, cron, UI | not started |
+| 3 Gmail OAuth, encrypted token, test send | done, verified against real Gmail |
+| 4 Thread-aware send, read replies, quote stripping | done, verified with a real reply (our send plus creator reply on one thread, only the new text extracted). Replying *into* an existing thread from our side is unit-tested but not yet exercised live |
+| 6-11 Gemini, engine, cron, UI | not started |
 
 ## Develop
 
@@ -25,3 +27,7 @@ Copy `.env.example` to `.env.local`. Never commit secrets.
 
 ## Money rules (enforced in code, not by the LLM)
 `src/lib/domain/replyPolicy.ts` decides every outcome; `assertFeeWithinCap` and a DB check constraint guard `agreed_fee <= max_fee`.
+
+## Deliverability note
+A first email from a new sender can land in the recipient's Spam folder (seen in testing). Keep mail plain text,
+with a clear `[INV-xxx]` subject and no links. A tester may need to press "Not spam" once.

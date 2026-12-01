@@ -12,6 +12,9 @@ export default function Admin() {
   const [me, setMe] = useState<string | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [msg, setMsg] = useState("");
+  const [to, setTo] = useState("");
+  const [thread, setThread] = useState("");
+  const [out, setOut] = useState("");
 
   async function load() {
     const r = await fetch("/api/gmail/status");
@@ -46,6 +49,17 @@ export default function Admin() {
     void load();
   }
 
+  async function sendInvite() {
+    const r = await fetch("/api/gmail/roundtrip", { method: "POST", body: JSON.stringify({ to }) });
+    const j = await r.json();
+    if (j.threadId) setThread(j.threadId);
+    setOut(JSON.stringify(j, null, 2));
+  }
+  async function readThread() {
+    const r = await fetch(`/api/gmail/roundtrip?thread=${encodeURIComponent(thread)}`);
+    setOut(JSON.stringify(await r.json(), null, 2));
+  }
+
   return (
     <main style={{ maxWidth: 640, margin: "0 auto", padding: 16 }}>
       <h1>Admin</h1>
@@ -61,6 +75,17 @@ export default function Admin() {
           <p>Gmail: {status ? (status.connected ? `connected as ${status.account}` : `not connected (${status.status})`) : "…"}</p>
           <a href="/api/oauth/google/start"><button>{status?.connected ? "Reconnect Gmail" : "Connect Gmail"}</button></a>{" "}
           {status?.connected && <button onClick={testSend}>Send test email to me</button>}
+          {status?.connected && (
+            <section style={{ marginTop: 24 }}>
+              <h2>Round-trip test</h2>
+              <p>Sends a sample invitation to one of your TEST_CREATOR_EMAILS mailboxes. Reply from there, then read the thread.</p>
+              <input type="email" placeholder="test mailbox" value={to} onChange={(e) => setTo(e.target.value)} />{" "}
+              <button onClick={sendInvite} disabled={!to}>Send sample invitation</button>
+              <p><input placeholder="thread id" value={thread} onChange={(e) => setThread(e.target.value)} />{" "}
+                <button onClick={readThread} disabled={!thread}>Read thread</button></p>
+              {out && <pre style={{ whiteSpace: "pre-wrap", background: "#f4f4f4", padding: 12 }}>{out}</pre>}
+            </section>
+          )}
         </>
       )}
     </main>
