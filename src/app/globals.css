@@ -131,5 +131,5 @@ details.dev summary { cursor: pointer; color: var(--muted); font-weight: 500; }
 @media (max-width: 560px) {
   h1 { font-size: 28px; } .steps { grid-template-columns: 1fr; gap: 14px; } .stats { grid-template-columns: repeat(2, 1fr); }
   .inv-h { grid-template-columns: 1fr; padding: 14px 16px; } .inv-b { padding: 0 16px 16px; } .inv-r { justify-self: start; }
-  .nav a:nth-child(1), .hide-xs { display: none; } .nav a { padding: 8px; } .topbar-in { gap: 8px; padding: 0 16px; } .card { padding: 20px; border-radius: 18px; }
+  .nav a:nth-child(1), .nav a:nth-child(2), .hide-xs { display: none; } .nav a { padding: 8px 10px; } .topbar-in { gap: 8px; padding: 0 16px; } .card { padding: 20px; border-radius: 18px; }
 }
