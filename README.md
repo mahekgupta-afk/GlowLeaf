@@ -32,3 +32,9 @@ Copy `.env.example` to `.env.local`. Never commit secrets.
 ## Deliverability note
 A first email from a new sender can land in the recipient's Spam folder (seen in testing). Keep mail plain text,
 with a clear `[INV-xxx]` subject and no links. A tester may need to press "Not spam" once.
+
+## Deployment
+- Hosting: Vercel, Git-integrated (`main` deploys to production). Database: Supabase. Mail: Gmail OAuth. Replies: Gemini.
+- Production env vars are set in the Vercel project (see `.env.example` for names). Production timers are 15 min (reminder) and 20 min (no response).
+- Google OAuth client must list the production callback `https://<host>/api/oauth/google/callback`; Supabase Auth must list `https://<host>/admin` as a redirect URL.
+- Public pages: `/`, `/runs/<id>`, `/api/health`. Admin-only: `/admin`, Gmail connect, test routes. `POST /api/tick` needs `Authorization: Bearer $CRON_SECRET` or an admin session.
