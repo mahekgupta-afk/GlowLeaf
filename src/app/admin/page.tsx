@@ -15,6 +15,8 @@ export default function Admin() {
   const [to, setTo] = useState("");
   const [thread, setThread] = useState("");
   const [out, setOut] = useState("");
+  const [auto, setAuto] = useState(false);
+  const [tickOut, setTickOut] = useState("");
 
   async function load() {
     const r = await fetch("/api/gmail/status");
@@ -49,6 +51,18 @@ export default function Admin() {
     void load();
   }
 
+  async function runTick() {
+    const r = await fetch("/api/tick", { method: "POST" });
+    const j = await r.json().catch(() => ({}));
+    setTickOut(`${new Date().toLocaleTimeString()}  ${JSON.stringify(j)}`);
+  }
+  useEffect(() => {
+    if (!auto) return;
+    void runTick();
+    const t = setInterval(runTick, 15000);
+    return () => clearInterval(t);
+  }, [auto]);
+
   async function sendInvite() {
     const r = await fetch("/api/gmail/roundtrip", { method: "POST", body: JSON.stringify({ to }) });
     const j = await r.json();
@@ -75,6 +89,15 @@ export default function Admin() {
           <p>Gmail: {status ? (status.connected ? `connected as ${status.account}` : `not connected (${status.status})`) : "…"}</p>
           <a href="/api/oauth/google/start"><button>{status?.connected ? "Reconnect Gmail" : "Connect Gmail"}</button></a>{" "}
           {status?.connected && <button onClick={testSend}>Send test email to me</button>}
+          {status?.connected && (
+            <section style={{ marginTop: 24 }}>
+              <h2>Worker</h2>
+              <p>Until the scheduler is wired up (Phase 8), run the engine from here.</p>
+              <button onClick={runTick}>Run tick now</button>{" "}
+              <label><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> auto-run every 15 s while this page is open</label>
+              {tickOut && <pre style={{ whiteSpace: "pre-wrap", background: "#f4f4f4", padding: 12 }}>{tickOut}</pre>}
+            </section>
+          )}
           {status?.connected && (
             <section style={{ marginTop: 24 }}>
               <h2>Round-trip test</h2>

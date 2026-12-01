@@ -6,7 +6,7 @@ import type { InvitationState } from "@/lib/domain/types";
 const t = loadTiming({});
 const at = new Date("2026-01-01T10:00:00Z");
 const mk = (o: Partial<InvitationState> = {}): InvitationState => ({
-  status: "AWAITING_REPLY", standardFee: 1, maxFee: 2, counterSent: false, clarificationCount: 0, reminderCount: 0,
+  status: "AWAITING_REPLY", standardFee: 1, maxFee: 2, counterSent: false, clarificationCount: 0, reminderCount: 0, pendingFee: null,
   invitedAt: at, lastOutboundAt: at, lastInboundAt: null, ...o,
 });
 const plus = (m: number) => new Date(at.getTime() + m * 60000);

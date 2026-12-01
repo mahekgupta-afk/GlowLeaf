@@ -23,6 +23,8 @@ export interface InvitationState {
   counterSent: boolean;
   clarificationCount: number;
   reminderCount: number;
+  /** Fee currently on the table when it differs from the standard fee (after a counter or a confirm-request). */
+  pendingFee: number | null;
   invitedAt: Date | null;
   lastOutboundAt: Date | null;
   lastInboundAt: Date | null;

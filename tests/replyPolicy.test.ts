@@ -4,7 +4,7 @@ import type { Classification, InvitationState } from "@/lib/domain/types";
 
 const inv = (o: Partial<InvitationState> = {}): InvitationState => ({
   status: "AWAITING_REPLY", standardFee: 12000, maxFee: 15000, counterSent: false, clarificationCount: 0,
-  reminderCount: 0, invitedAt: new Date(), lastOutboundAt: new Date(), lastInboundAt: null, ...o,
+  reminderCount: 0, pendingFee: null, invitedAt: new Date(), lastOutboundAt: new Date(), lastInboundAt: null, ...o,
 });
 const cls = (o: Partial<Classification>): Classification => ({
   intent: "unclear", proposedFee: null, extraTerms: [], optOut: false, confidence: 0.9, ...o,
@@ -44,6 +44,8 @@ describe("replyPolicy", () => {
     expect(decideReply(inv(), cls({ intent: "accept", confidence: 0.3 }), none)).toEqual({ action: "CLARIFY" }));
   it("opt-out declines silently", () =>
     expect(decideReply(inv(), cls({ intent: "accept", optOut: true }), none)).toEqual({ action: "DECLINE", email: "none" }));
+  it("a plain yes after a confirm-request confirms the pending fee, not the standard fee", () =>
+    expect(decideReply(inv({ pendingFee: 14000, clarificationCount: 1 }), cls({ intent: "accept" }), none)).toEqual({ action: "CONFIRM", fee: 14000 }));
   it("explicit decline", () =>
     expect(decideReply(inv(), cls({ intent: "decline" }), none)).toEqual({ action: "DECLINE", email: "acknowledge" }));
 });

@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { Classification } from "../domain/types";
 import { applySafetyNets } from "./safetyNets";
 
-export class ClassifierUnavailable extends Error {}
+import { ClassifierUnavailable } from "./errors";
+export { ClassifierUnavailable };
 
 const Out = z.object({
   intent: z.enum(["accept", "decline", "ask_fee", "unclear"]),

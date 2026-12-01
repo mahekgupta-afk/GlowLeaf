@@ -5,10 +5,10 @@ const MIN_CONFIDENCE = 0.6;
 
 /**
  * Pure decision function. The LLM only supplies `cls`; every money rule lives here.
- * The fee currently on the table is the standard fee, or the max once a counter was sent.
+ * The fee on the table is the pending fee if one was proposed, else the standard fee (or the max after a counter).
  */
 export function decideReply(inv: InvitationState, cls: Classification, brief: BriefTerms): Decision {
-  const offered = inv.counterSent ? inv.maxFee : inv.standardFee;
+  const offered = inv.pendingFee ?? (inv.counterSent ? inv.maxFee : inv.standardFee);
   const fee = isValidFee(cls.proposedFee) ? cls.proposedFee : null;
 
   // 1. Opt-out always wins. No email of any kind.
