@@ -68,6 +68,10 @@ export function supabaseStore(): Store {
       return (must(await c.from("summaries").select("manager_email").eq("run_id", runId).not("sent_at", "is", null)) as { manager_email: string }[]).map((r) => r.manager_email);
     },
     async completeRun(runId) { must(await c.from("runs").update({ status: "complete", completed_at: new Date().toISOString() }).eq("id", runId)); },
+    async messagesOf(ids) {
+      if (!ids.length) return [];
+      return must(await c.from("messages").select("invitation_id,direction,kind,subject,body,created_at").in("invitation_id", ids).order("created_at", { ascending: true })) as never;
+    },
     async audit(invitationId, event, payload) { await c.from("audit_log").insert({ invitation_id: invitationId, event, payload: payload ?? null }); },
     async tryLock(ttlSec) {
       const now = new Date(), until = new Date(now.getTime() + ttlSec * 1000).toISOString();

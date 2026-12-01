@@ -19,6 +19,8 @@ export interface InvRow {
 export type NewInv = Pick<InvRow, "invite_id" | "creator_id" | "creator_name" | "creator_email" | "campaign" | "product"
   | "deliverables" | "posting_deadline" | "manager_email" | "standard_fee" | "max_fee">;
 
+export interface MessageRow extends MessageRec { id?: string; created_at: string }
+
 export interface RunRow { id: string; status: "in_progress" | "complete"; created_at: string; completed_at: string | null; invitation_count: number; source_filename: string | null }
 
 export interface MessageRec {
@@ -47,6 +49,8 @@ export interface Store {
   unclaimSummary(runId: string, manager: string): Promise<void>;
   sentSummaries(runId: string): Promise<string[]>;
   completeRun(runId: string): Promise<void>;
+  /** Message log for these invitations (for the public timeline). */
+  messagesOf?(invitationIds: string[]): Promise<MessageRow[]>;
   audit(invitationId: string | null, event: string, payload?: unknown): Promise<void>;
   tryLock(ttlSec: number): Promise<boolean>;
   unlock(): Promise<void>;

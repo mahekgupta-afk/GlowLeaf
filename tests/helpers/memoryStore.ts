@@ -30,7 +30,7 @@ export class MemoryStore implements Store {
   }
   async recordMessage(m: MessageRec) {
     if (m.gmail_message_id && this.messages.some((x) => x.gmail_message_id === m.gmail_message_id)) return false;
-    this.messages.push(m); return true;
+    this.messages.push({ ...m, created_at: this.now().toISOString() } as MessageRec); return true;
   }
   async lastRfcId(invId: string) { return [...this.messages].reverse().find((m) => m.invitation_id === invId && m.rfc_message_id)?.rfc_message_id ?? null; }
   async lastEscalationQuote(invId: string) { return [...this.messages].reverse().find((m) => m.invitation_id === invId && m.direction === "in")?.body ?? null; }

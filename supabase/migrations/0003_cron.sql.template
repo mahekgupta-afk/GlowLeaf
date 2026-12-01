@@ -1,0 +1,22 @@
+-- Phase 8: the unattended scheduler. Calls POST /api/tick every minute with the shared secret.
+-- This is a TEMPLATE. scripts/make-cron-sql.mjs fills the two placeholders into a local, gitignored file.
+-- The secret goes into Supabase Vault, so it never appears in cron.job or query history.
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
+
+delete from vault.secrets where name = 'glowleaf_cron_secret';
+select vault.create_secret('__CRON_SECRET__', 'glowleaf_cron_secret');
+
+select cron.unschedule(jobid) from cron.job where jobname = 'glowleaf-tick';
+select cron.schedule('glowleaf-tick', '* * * * *', $job$
+  select net.http_post(
+    url := '__APP_URL__/api/tick',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'glowleaf_cron_secret')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 55000);
+$job$);
+
+-- Check it: select jobname, schedule, active from cron.job;
+-- After a minute: select status_code, created from net._http_response order by created desc limit 5;
